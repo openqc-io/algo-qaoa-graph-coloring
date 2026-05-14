@@ -1,0 +1,7 @@
+{
+  "slug": "qaoa-graph-coloring",
+  "backend": "vortex-noiseless",
+  "shots": 1024,
+  "qubit_count": 12,
+  "notes": "Placeholder benchmarks. Replace with measured ideal-noiseless outcomes."
+}

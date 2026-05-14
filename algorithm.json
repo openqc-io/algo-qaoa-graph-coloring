@@ -1,0 +1,41 @@
+{
+  "slug": "qaoa-graph-coloring",
+  "name": "QAOA - Graph Coloring",
+  "version": "1.0.0",
+  "author": "openqc-team",
+  "license": "Apache-2.0",
+  "description": "Solve graph coloring using QAOA with QUBO penalty encoding. N nodes with K colors use N*K binary variables. One-hot constraint per node (exactly one color) plus penalty for same-color adjacent nodes. Practical for 4 nodes x 3 colors (12 qubits).",
+  "owner": "openqc",
+  "scope": "catalog",
+  "access": "open",
+  "implementation_mode": "catalog_synced",
+  "industries": [
+    "logistics"
+  ],
+  "techniques": [
+    "qaoa"
+  ],
+  "difficulty": "intermediate",
+  "computation_model": "gate",
+  "algorithm_type": "vqa",
+  "qubit_count": 12,
+  "tags": [
+    "qaoa",
+    "optimization",
+    "graph-coloring",
+    "combinatorial",
+    "intermediate"
+  ],
+  "metadata": {
+    "complexity_classical": "NP-complete (decision), O(K^n) brute force",
+    "complexity_quantum": "O(poly(n)) per QAOA iteration, heuristic",
+    "year_introduced": 2014,
+    "references": [
+      "https://doi.org/10.3389/fphy.2014.00005"
+    ]
+  },
+  "status": "coming-soon",
+  "blockers": [
+    "Runnable circuit / template implementation pending."
+  ]
+}
