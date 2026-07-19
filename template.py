@@ -10,7 +10,7 @@ Runs as a VQA job: the QUBO is mapped to a {Z, ZZ} Ising observable
 cost Hamiltonian (Lightning lane, multi-start — the DEFER-AWF-B path).
 
 Inputs (all optional — `{}` runs the 4-node ring x 3 colors = 12-qubit demo):
-  - edges:      list of [u, v] pairs (default: 4-node ring)
+  - edges:      list of [u, v] pairs (default: 4-node ring; N*K <= 24 qubits)
   - num_colors: K >= 2                (default: 3)
   - num_layers: QAOA depth p, 1..6    (default: 2)
 
@@ -18,6 +18,19 @@ Sandbox: no imports — pure dict/list logic only.
 """
 
 _DEMO_EDGES = [[0, 1], [1, 2], [2, 3], [3, 0]]
+
+# Guards: build()/interpret() run inline in vortex-job's event loop (no
+# timeout), and num_qubits = n*k feeds a statevector VQA lane — cap both
+# BEFORE the O(n*k^2) QUBO loops.
+_MAX_QUBITS = 24    # n * k; demo is 12
+_MAX_EDGES = 2048
+
+
+def _fail(message):
+    """Abort with a descriptive server-side log line. The sandbox exposes
+    no exception classes, so raise via a KeyError carrying the message
+    (executor logs it; the API returns its generic failure envelope)."""
+    return {}[message]
 
 
 def _clean_edges(raw):
@@ -42,6 +55,12 @@ def _problem(input_data):
     n = 0
     for a, b in edges:
         n = max(n, a + 1, b + 1)
+    if len(edges) > _MAX_EDGES:
+        _fail(f"graph-coloring: {len(edges)} edges exceeds the {_MAX_EDGES}-edge limit")
+    if n * k > _MAX_QUBITS:
+        _fail(f"graph-coloring: {n} nodes x {k} colors needs {n * k} qubits; "
+              f"max supported is {_MAX_QUBITS} (the VQA lane simulates a full "
+              f"statevector)")
 
     a_pen = 1.0  # penalty weight — pure feasibility problem, any A > 0 works
     qubo = {}   # {(p, q): coeff} with p <= q; qubit index = node*k + color
